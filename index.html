@@ -266,7 +266,7 @@ function render(){
   $('rate').textContent=`ความสำเร็จ ${r}%`;$('bar').value=r;
   $('tabs').innerHTML=Object.keys(TABS).map(k=>`<button data-tab="${k}" class="${tab===k?'on':''}">${TABS[k][0]} (${n(k)})</button>`).join('');
   const own=[...new Set(items.map(i=>i.subject))],sel=$('fs').value;
-  $('subs').innerHTML=[...new Set([...own,'ภาษาไทย','คณิตศาสตร์','วิทยาศาสตร์','ฟิสิกส์','เคมี','ชีววิทยา','ภาษาอังกฤษ','สังคมศึกษา'])].map(s=>`<option value="${esc(s)}">`).join('');
+  $('subs').innerHTML=[...new Set([...own,'ภาษาไทย','เสริมทักษะคณิตศาสตร์','วิทยาศาสตร์','ฟิสิกส์','เคมี','ชีววิทยา','ภาษาอังกฤษ','สังคมศึกษา','คณิตศาสตร์พื้นฐาน'])].map(s=>`<option value="${esc(s)}">`).join('');
   $('fs').innerHTML='<option value="">ทุกวิชา</option>'+own.map(s=>`<option>${esc(s)}</option>`).join('');
   $('fs').value=own.includes(sel)?sel:'';
   const q=$('q').value.trim().toLowerCase();
