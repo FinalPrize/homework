@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>สมุดการบ้านของฉัน</title>
+<meta name="claude:search" content="สมุดการบ้าน (My Homework Planner) ภาษาไทย สำหรับเพิ่ม แก้ไข ค้นหา และติดตามการบ้าน มีแดชบอร์ดและปฏิทิน ดีไซน์มินิมอลสีเขียวขาว">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f8f7;--card:#fff;--ink:#14202b;--mute:#66717a;--line:#e3e8e6;--g:#236b54;--on:#fff;--soft:#e2f1eb;--red:#c23b35;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121614;--card:#1b211e;--ink:#e9efec;--mute:#9ba7a1;--line:#303a35;--g:#6fc3a3;--on:#0d2119;--soft:#20362d;--red:#f28b82}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121614;--card:#1b211e;--ink:#e9efec;--mute:#9ba7a1;--line:#303a35;--g:#6fc3a3;--on:#0d2119;--soft:#20362d;--red:#f28b82}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 'IBM Plex Sans Thai',system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:20px 14px}
+h1,h2,h3,p{margin:0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grow{flex:1;min-width:180px}
+.mute,small{color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 3px 12px #0000000a;margin-top:16px}
+input,select,textarea,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+input,select,textarea{width:100%}
+button{cursor:pointer}
+.main{background:var(--g);color:var(--on);border-color:var(--g);font-weight:700}
+label{display:block;font-size:13px;color:var(--mute)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:14px}
+.wide{grid-column:1/-1}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:16px}
+.stats .card{margin:0;padding:12px 16px}
+.stats b{font-size:26px;display:block}
+progress{width:100%;accent-color:var(--g)}
+.tabs button.on{background:var(--soft);border-color:var(--g);font-weight:700}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.list .card{margin:0;border-top:5px solid var(--c);overflow-wrap:anywhere}
+.tag{font-size:12px;background:var(--soft);border-radius:20px;padding:2px 10px}
+.late{color:var(--red)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:12px 0;text-align:center}
+.cal button{padding:6px 0;min-height:52px}
+.cal .sel{border:2px solid var(--g);background:var(--soft)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin:1px}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;width:min(620px,94vw)}
+dialog img{max-width:100%}
+.empty{text-align:center;padding:36px;color:var(--mute)}
+</style></head><body><main>
+<header class="row">
+  <div style="font-size:36px">📊</div>
+  <div class="grow"><h1>สมุดการบ้านของฉัน</h1><p class="mute">ไม่พลาดทุกงาน ส่งทันเวลา จัดการได้ง่ายขึ้น</p><small id="today"></small></div>
+  <button id="openCal">📅 ปฏิทินการบ้าน</button>
+</header>
+<div id="alerts"></div>
+
+<form class="card" id="f" onsubmit="return false">
+  <h2 id="formTitle">➕ เพิ่มการบ้าน</h2>
+  <div class="form">
+    <label>📖 ชื่อวิชา (เลือกหรือพิมพ์ใหม่) *<input name="subject" list="subs" required></label>
+    <label>📄 ชื่อเรื่องการบ้าน *<input name="title" required></label>
+    <label class="wide">รายละเอียด<textarea name="detail" rows="3" maxlength="500"></textarea></label>
+    <label>🏷️ ประเภทงาน<select name="type"><option>การบ้าน<option>ใบงาน<option>รายงาน<option>โครงงาน<option>สอบ</select></label>
+    <label>วันที่ได้รับมอบหมาย<input type="date" name="given"></label>
+    <label>📅 วันครบกำหนด *<input type="date" name="due" required></label>
+    <label>🕒 เวลาที่ต้องส่ง<input type="time" name="time"></label>
+    <label>🔔 แจ้งเตือนล่วงหน้า<select name="remind"><option value="-1">ไม่แจ้งเตือน<option value="0">วันส่ง<option value="1" selected>1 วัน<option value="3">3 วัน<option value="7">7 วัน</select></label>
+    <label>🚩 ความสำคัญ<select name="pri"><option>ต่ำ<option selected>ปกติ<option>สูง<option>เร่งด่วน</select></label>
+    <label>สถานะ<select name="status"><option>ยังไม่เริ่ม<option>กำลังทำ<option>เสร็จแล้ว</select></label>
+    <label>🎨 สีป้ายกำกับ<input type="color" name="color" value="#2f9e75" style="height:43px"></label>
+    <label>ความคืบหน้า <output id="pct">0%</output><input type="range" name="progress" min="0" max="100" step="5" value="0"></label>
+    <label>📎 แนบไฟล์/รูป (ไม่เกิน 1 MB)<input type="file" id="file"><span id="fileName"></span></label>
+    <label class="wide">บันทึกเพิ่มเติม<textarea name="note" rows="2"></textarea></label>
+  </div>
+  <div class="row" style="margin-top:14px;justify-content:flex-end"><span id="msg" class="late grow" role="status"></span><button type="button" id="clear">ล้างข้อมูล</button><button type="button" class="main" id="save">เพิ่มการบ้าน</button></div>
+  <datalist id="subs"></datalist>
+</form>
+
+<section class="stats" id="stats"></section>
+<div class="card"><span id="rate"></span><progress id="bar" max="100"></progress></div>
+
+<div class="row tabs" id="tabs" style="margin-top:16px"></div>
+<div class="row" style="margin:10px 0">
+  <input class="grow" id="q" style="width:auto" placeholder="🔍 ค้นหาการบ้าน" aria-label="ค้นหา">
+  <select id="fs" style="width:auto" aria-label="กรองวิชา"></select>
+  <select id="fp" style="width:auto" aria-label="กรองความสำคัญ"><option value="">ทุกความสำคัญ<option>ต่ำ<option>ปกติ<option>สูง<option>เร่งด่วน</select>
+  <input type="date" id="fd" style="width:auto" aria-label="กรองวันครบกำหนด">
+  <button id="reset">ล้างตัวกรอง</button>
+</div>
+<section class="list" id="list"></section>
+
+<dialog id="dlg"><div id="body"></div><button id="close">ปิด</button></dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id), f=$('f'), KEY='homework-v1';
+const PC={'ต่ำ':'#8b959e','ปกติ':'#2f9e75','สูง':'#e08a2e','เร่งด่วน':'#d64545'};
+const TI={'การบ้าน':'📘','ใบงาน':'📝','รายงาน':'📑','โครงงาน':'🧩','สอบ':'✏️'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const th=(d,o={dateStyle:'medium'})=>new Intl.DateTimeFormat('th-TH-u-ca-gregory',o).format(new Date(d+'T00:00'));
+let items=[],edit=null,attach=null,tab='all',month=new Date(),day=iso(new Date()),reading=false;
+try{items=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+
+const done=i=>i.status==='เสร็จแล้ว';
+const late=i=>!done(i)&&new Date(`${i.due}T${i.time||'23:59'}`)<new Date();
+const TABS={all:['การบ้านทั้งหมด',()=>true],todo:['ยังไม่เสร็จ',i=>!done(i)],doing:['กำลังทำ',i=>i.status==='กำลังทำ'],done:['เสร็จแล้ว',done],late:['เลยกำหนดส่ง',late]};
+
+function store(next){
+  try{localStorage.setItem(KEY,JSON.stringify(next))}
+  catch(e){$('msg').textContent='บันทึกไม่ได้ พื้นที่เก็บข้อมูลอาจเต็ม ลองเอาไฟล์แนบออก';return false}
+  items=next;render();return true;
+}
+function reset(){
+  f.reset();edit=attach=null;$('file').value='';$('fileName').textContent=$('msg').textContent='';$('pct').textContent='0%';
+  f.given.value=iso(new Date());$('formTitle').textContent='➕ เพิ่มการบ้าน';$('save').textContent='เพิ่มการบ้าน';
+}
+$('save').onclick=()=>{
+  if(reading||!f.reportValidity())return;
+  const d=Object.fromEntries(new FormData(f));
+  d.subject=d.subject.trim();d.title=d.title.trim();
+  if(!d.subject||!d.title){$('msg').textContent='กรอกชื่อวิชาและชื่อเรื่องก่อน';return}
+  d.progress=+d.progress;
+  if(d.status==='เสร็จแล้ว')d.progress=100;
+  d.id=edit||Date.now()+''+Math.random();d.file=attach;
+  if(store(edit?items.map(i=>i.id===edit?d:i):[...items,d]))reset();
+};
+$('clear').onclick=reset;
+f.progress.oninput=()=>{
+  const v=+f.progress.value;$('pct').textContent=v+'%';
+  f.status.value=v===100?'เสร็จแล้ว':v?'กำลังทำ':'ยังไม่เริ่ม';
+};
+$('file').onchange=e=>{
+  const x=e.target.files[0];if(!x)return;
+  if(x.size>1048576){$('msg').textContent='ไฟล์ใหญ่เกิน 1 MB';e.target.value='';return}
+  const r=new FileReader();reading=true;
+  r.onload=()=>{attach={name:x.name,data:r.result};$('fileName').textContent=x.name;reading=false};
+  r.onerror=()=>{reading=false;$('msg').textContent='อ่านไฟล์ไม่ได้'};
+  r.readAsDataURL(x);
+};
+
+function card(i){
+  return `<article class="card" style="--c:${esc(i.color)}">
+  <div class="row"><span class="tag">${TI[i.type]} ${esc(i.type)}</span><span class="tag"><i class="dot" style="background:${PC[i.pri]}"></i> ${i.pri}</span><span class="tag">${i.status}</span></div>
+  <small>${esc(i.subject)}</small><h3>${esc(i.title)}</h3><p>${esc(i.detail)}</p>
+  <p class="${late(i)?'late':'mute'}">ส่ง ${th(i.due)} ${i.time?'เวลา '+i.time+' น.':''}${late(i)?' (เลยกำหนด)':''}</p>
+  ${i.given?`<small>ได้รับ ${th(i.given)}</small>`:''}${i.note?`<p class="mute">บันทึก: ${esc(i.note)}</p>`:''}
+  <progress max="100" value="${i.progress}"></progress><small>${i.progress}%</small>
+  <div class="row" data-id="${i.id}">
+  <button data-a="done">${done(i)?'↩️ ยังไม่เสร็จ':'✅ เสร็จแล้ว'}</button><button data-a="edit">✏️ แก้ไข</button><button data-a="del">🗑️ ลบ</button>${i.file?'<button data-a="file">📎 ไฟล์แนบ</button>':''}</div></article>`;
+}
+function show(html){$('body').innerHTML=html;if(!$('dlg').open)$('dlg').showModal()}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a],[data-tab],[data-day],[data-m]');if(!b)return;
+  if(b.dataset.tab){tab=b.dataset.tab;return render()}
+  if(b.dataset.day){day=b.dataset.day;return calendar()}
+  if(b.dataset.m){month=new Date(month.getFullYear(),month.getMonth()+ +b.dataset.m,1);return calendar()}
+  const id=b.parentElement.dataset.id,i=items.find(x=>x.id===id),a=b.dataset.a;if(!i)return;
+  const inCal=$('dlg').contains(b);
+  if(a==='done'){
+    store(items.map(x=>x.id===id?{...x,status:done(x)?'ยังไม่เริ่ม':'เสร็จแล้ว',progress:done(x)?0:100}:x));
+    if(inCal)calendar();
+  }
+  if(a==='del')show(`<h3>ลบ “${esc(i.title)}” ใช่ไหม</h3><p>ลบแล้วกู้คืนไม่ได้</p><div data-id="${id}"><button class="main" data-a="yes">ยืนยันการลบ</button></div>`);
+  if(a==='yes'){store(items.filter(x=>x.id!==id));if(edit===id)reset();$('dlg').close()}
+  if(a==='edit'){
+    $('dlg').close();reset();edit=id;attach=i.file;
+    for(const k in i)if(k!=='file'&&f.elements[k])f.elements[k].value=i[k];
+    $('pct').textContent=i.progress+'%';$('fileName').textContent=i.file?.name||'';
+    $('formTitle').textContent='✏️ แก้ไขการบ้าน';$('save').textContent='บันทึกการแก้ไข';f.scrollIntoView();
+  }
+  if(a==='file')show(`<h3>${esc(i.file.name)}</h3>${i.file.data.startsWith('data:image/')?`<img src="${esc(i.file.data)}" alt="ไฟล์แนบ">`:`<p><a href="${esc(i.file.data)}" download="${esc(i.file.name)}">ดาวน์โหลดไฟล์</a></p>`}<p></p>`);
+});
+
+function calendar(){
+  const y=month.getFullYear(),m=month.getMonth();
+  let h=`<div class="row"><button data-m="-1" aria-label="เดือนก่อน">‹</button><h3 class="grow" style="text-align:center">${th(iso(new Date(y,m,1)),{month:'long',year:'numeric'})}</h3><button data-m="1" aria-label="เดือนถัดไป">›</button></div><div class="cal">`;
+  h+=['อา','จ','อ','พ','พฤ','ศ','ส'].map(d=>`<b>${d}</b>`).join('')+'<span></span>'.repeat(new Date(y,m,1).getDay());
+  for(let n=1;n<=new Date(y,m+1,0).getDate();n++){
+    const d=iso(new Date(y,m,n)),l=items.filter(i=>i.due===d);
+    h+=`<button data-day="${d}" class="${d===day?'sel':''}">${n}<br>${l.slice(0,3).map(i=>`<span style="border-bottom:3px solid ${PC[i.pri]}">${TI[i.type]}</span>`).join('')}${l.length>3?'+':''}</button>`;
+  }
+  const l=items.filter(i=>i.due===day);
+  h+=`</div><small>ไอคอนบอกประเภท เส้นใต้บอกความสำคัญ: ${Object.entries(PC).map(([k,c])=>`<i class="dot" style="background:${c}"></i>${k}`).join(' ')}</small><h3>${th(day)}</h3><div class="list">${l.map(card).join('')||'<p class="mute">ไม่มีงานครบกำหนดวันนี้</p>'}</div><br>`;
+  show(h);
+}
+$('openCal').onclick=calendar;
+$('close').onclick=()=>$('dlg').close();
+
+function render(){
+  const n=k=>items.filter(TABS[k][1]).length;
+  $('stats').innerHTML=Object.keys(TABS).map(k=>`<div class="card"><small>${TABS[k][0]}</small><b class="${k==='late'?'late':''}">${n(k)}</b></div>`).join('');
+  const r=items.length?Math.round(n('done')/items.length*100):0;
+  $('rate').textContent=`ความสำเร็จ ${r}%`;$('bar').value=r;
+  $('tabs').innerHTML=Object.keys(TABS).map(k=>`<button data-tab="${k}" class="${tab===k?'on':''}">${TABS[k][0]} (${n(k)})</button>`).join('');
+  const own=[...new Set(items.map(i=>i.subject))],sel=$('fs').value;
+  $('subs').innerHTML=[...new Set([...own,'ภาษาไทย','คณิตศาสตร์','วิทยาศาสตร์','ภาษาอังกฤษ','สังคมศึกษา'])].map(s=>`<option value="${esc(s)}">`).join('');
+  $('fs').innerHTML='<option value="">ทุกวิชา</option>'+own.map(s=>`<option>${esc(s)}</option>`).join('');
+  $('fs').value=own.includes(sel)?sel:'';
+  const q=$('q').value.trim().toLowerCase();
+  const l=items.filter(i=>TABS[tab][1](i)&&(!$('fs').value||i.subject===$('fs').value)&&(!$('fp').value||i.pri===$('fp').value)&&(!$('fd').value||i.due===$('fd').value)&&[i.subject,i.title,i.detail,i.note].join(' ').toLowerCase().includes(q)).sort((a,b)=>done(a)-done(b)||(a.due+a.time).localeCompare(b.due+b.time));
+  $('list').innerHTML=l.map(card).join('')||`<div class="empty wide"><div style="font-size:48px">📋🐱</div><h3>${items.length?'ไม่พบการบ้านที่ตรงกัน':'ยังไม่มีการบ้าน'}</h3><p>${items.length?'ลองเปลี่ยนแท็บหรือล้างตัวกรอง':'เพิ่มการบ้านใหม่ด้านบนได้เลย'}</p></div>`;
+  const now=new Date(iso(new Date()));
+  const al=items.filter(i=>{const d=(new Date(i.due)-now)/864e5;return !done(i)&&!late(i)&&+i.remind>=0&&d<=+i.remind});
+  $('alerts').innerHTML=al.length?`<div class="card">🔔 <b>ใกล้ถึงกำหนดส่ง:</b> ${al.map(i=>`${esc(i.title)} (${th(i.due)})`).join(', ')}</div>`:'';
+  $('today').textContent=th(iso(new Date()),{dateStyle:'full'});
+}
+['q','fs','fp','fd'].forEach(id=>$(id).oninput=render);
+$('reset').onclick=()=>{['q','fs','fp','fd'].forEach(id=>$(id).value='');render()};
+reset();render();setInterval(render,60000);
+</script></body></html>
